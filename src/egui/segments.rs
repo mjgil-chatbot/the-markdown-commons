@@ -178,3 +178,53 @@ pub(crate) fn parse_alignments(line: &str, count: usize) -> Vec<Alignment> {
         .take(count)
         .collect()
 }
+
+/// Rewrite prose spans while preserving code, link destinations and Markdown delimiters.
+pub fn map_markdown_prose(
+    content: &str,
+    mut rewrite: impl FnMut(&str) -> Option<String>,
+) -> std::borrow::Cow<'_, str> {
+    let mut result = String::new();
+    let mut copied = 0;
+    let mut in_code_block = false;
+    let mut in_auto_link = false;
+    for (event, range) in pulldown_cmark::Parser::new(content).into_offset_iter() {
+        match event {
+            pulldown_cmark::Event::Start(pulldown_cmark::Tag::CodeBlock(_)) => {
+                in_code_block = true;
+                continue;
+            }
+            pulldown_cmark::Event::End(pulldown_cmark::TagEnd::CodeBlock) => {
+                in_code_block = false;
+                continue;
+            }
+            pulldown_cmark::Event::Start(pulldown_cmark::Tag::Link { link_type, .. }) => {
+                in_auto_link = matches!(
+                    link_type,
+                    pulldown_cmark::LinkType::Autolink | pulldown_cmark::LinkType::Email
+                );
+                continue;
+            }
+            pulldown_cmark::Event::End(pulldown_cmark::TagEnd::Link) => {
+                in_auto_link = false;
+                continue;
+            }
+            pulldown_cmark::Event::Text(_) if !in_code_block && !in_auto_link => {}
+            _ => continue,
+        }
+        if range.start < copied {
+            continue;
+        }
+        if let Some(replacement) = rewrite(&content[range.clone()]) {
+            result.push_str(&content[copied..range.start]);
+            result.push_str(&replacement);
+            copied = range.end;
+        }
+    }
+    if copied == 0 {
+        std::borrow::Cow::Borrowed(content)
+    } else {
+        result.push_str(&content[copied..]);
+        std::borrow::Cow::Owned(result)
+    }
+}

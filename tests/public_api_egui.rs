@@ -1,6 +1,6 @@
 #![cfg(feature = "egui")]
 
-use tmc::{render_markdown, MarkdownCache, MarkdownSegment, MarkdownTable};
+use tmc::{render_markdown, MarkdownCache, MarkdownFence, MarkdownSegment, MarkdownTable};
 
 fn headless_input(time: f64) -> egui::RawInput {
     egui::RawInput {
@@ -80,4 +80,45 @@ fn public_table_and_segment_types_are_constructible() {
         }
         MarkdownSegment::Text(_) => panic!("expected table segment"),
     }
+}
+
+#[test]
+fn transcript_fences_keep_same_marker_and_minimum_length() {
+    let (fence, language) = MarkdownFence::opening("  ````rust").unwrap();
+    assert_eq!(language, "rust");
+    assert!(!fence.closes("```"));
+    assert!(!fence.closes("~~~~"));
+    assert!(!fence.closes("```` more"));
+    assert!(fence.closes("   ````` "));
+    assert!(MarkdownFence::opening("    ```rust").is_none());
+    assert!(MarkdownFence::opening("```za`").is_none());
+}
+
+#[test]
+fn transcript_prose_mapping_keeps_urls_and_code() {
+    let content =
+        "rewrite [rewrite](https://example.com/rewrite) `rewrite`\n\n```txt\nrewrite\n```\n";
+    let result = tmc::egui::map_markdown_prose(content, |text| {
+        text.contains("rewrite")
+            .then(|| text.replace("rewrite", "updated"))
+    });
+    assert_eq!(
+        result,
+        "updated [updated](https://example.com/rewrite) `rewrite`\n\n```txt\nrewrite\n```\n"
+    );
+    assert!(matches!(
+        tmc::egui::map_markdown_prose(content, |_| None),
+        std::borrow::Cow::Borrowed(text) if text == content
+    ));
+}
+
+#[test]
+fn transcript_code_renders_headlessly() {
+    let ctx = egui::Context::default();
+    let output = ctx.run(headless_input(0.0), |ctx| {
+        egui::CentralPanel::default().show(ctx, |ui| {
+            tmc::egui::render_wrapped_code(ui, "rust", "let value = 1;\n");
+        });
+    });
+    assert!(!output.shapes.is_empty());
 }

@@ -14,14 +14,16 @@ mod lists;
 #[cfg(test)]
 mod parse;
 mod render;
+mod render_api;
 mod segments;
 mod style;
 
 #[allow(unused_imports)]
 use crate::common::{self, Alignment};
 
-pub use render::{render_markdown, render_markdown_with_options, MarkdownRenderOptions};
-pub use segments::parse_markdown_segments;
+pub use render::{render_markdown_with_options, MarkdownRenderOptions};
+pub use render_api::{render_markdown, render_wrapped_code};
+pub use segments::{map_markdown_prose, parse_markdown_segments};
 
 /// Cache for egui markdown rendering.
 ///

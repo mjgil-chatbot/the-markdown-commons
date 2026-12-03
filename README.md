@@ -19,6 +19,7 @@ A Rust crate for parsing markdown into a shared typed document model, with rende
 - The HTML renderer and the `egui` renderer both consume that shared parse layer.
 - `tmc::DocumentCache` is public and reusable. The current API intentionally stays simple and returns cloned documents instead of borrowed handles.
 - `tmc::MarkdownCache` reuses parsed document fragments on the `egui` path.
+- Transcript clients can recognize block boundaries with `tmc::MarkdownFence`. With the `egui` feature, `tmc::egui::map_markdown_prose` rewrites prose spans while preserving code and link destinations, and `tmc::egui::render_wrapped_code` wraps syntax-highlighted code.
 - The string-to-HTML helpers remain supported convenience APIs for callers that do not want to work with the typed document model directly.
 
 ## Features

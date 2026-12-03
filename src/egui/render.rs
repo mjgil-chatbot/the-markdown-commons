@@ -62,35 +62,6 @@ pub struct MarkdownRenderOptions<'a> {
     pub code_language_overrides: &'a [(&'a str, &'a str)],
 }
 
-/// Render markdown content into an egui UI.
-///
-/// This is a convenience wrapper around [`render_markdown_with_options`] with
-/// default rendering options.
-///
-/// - `ui`: the egui UI to render into
-/// - `cache`: a reusable cache to avoid re-parsing the same content
-/// - `content`: the markdown text to render
-/// - `id_salt`: a unique ID for this render instance (used for egui state)
-///
-/// # Example
-///
-/// ```
-/// use tmc::{egui::{render_markdown, MarkdownCache}, Ui};
-///
-/// fn render_markdown_content(ui: &mut Ui, cache: &mut MarkdownCache, text: &str) {
-///     render_markdown(ui, cache, text, "my-content");
-/// }
-/// ```
-pub fn render_markdown(ui: &mut egui::Ui, cache: &mut MarkdownCache, content: &str, id_salt: &str) {
-    render_markdown_with_options(
-        ui,
-        cache,
-        content,
-        id_salt,
-        &MarkdownRenderOptions::default(),
-    );
-}
-
 /// Render markdown content into an egui UI with custom rendering options.
 ///
 /// See [`MarkdownRenderOptions`] for available options.

@@ -8,6 +8,39 @@ pub enum Alignment {
     Right,
 }
 
+/// A top-level Markdown fence. Indented code and backticks in an info string
+/// cannot open a fenced block; closing fences must have no trailing content.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MarkdownFence {
+    pub marker: u8,
+    pub length: usize,
+}
+
+impl MarkdownFence {
+    pub fn opening(line: &str) -> Option<(Self, &str)> {
+        let trimmed = line.trim_start_matches(' ');
+        if line.len() - trimmed.len() > 3 {
+            return None;
+        }
+        let marker = *trimmed.as_bytes().first()?;
+        if !matches!(marker, b'`' | b'~') {
+            return None;
+        }
+        let length = trimmed.bytes().take_while(|byte| *byte == marker).count();
+        let info = trimmed[length..].trim();
+        if length < 3 || (marker == b'`' && info.contains('`')) {
+            return None;
+        }
+        Some((Self { marker, length }, info))
+    }
+
+    pub fn closes(self, line: &str) -> bool {
+        Self::opening(line).is_some_and(|(other, info)| {
+            other.marker == self.marker && other.length >= self.length && info.is_empty()
+        })
+    }
+}
+
 pub fn fence_delimiter(line: &str) -> Option<char> {
     let trimmed = line.trim_start();
     if trimmed.starts_with("```") {
