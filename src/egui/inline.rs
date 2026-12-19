@@ -317,7 +317,7 @@ fn hovered_link_stroke(layout_job: &egui::text::LayoutJob, link: &InlineLinkSpan
         .sections
         .iter()
         .find(|section| ranges_overlap(&section.byte_range, &link.byte_range))
-        .map(|section| egui::Stroke::new(1.0, section.format.color))
+        .map(|section| egui::Stroke::new(1.0_f32, section.format.color))
         .unwrap_or(egui::Stroke::NONE)
 }
 
@@ -707,10 +707,10 @@ pub(crate) fn append_inline_text(
         format.italics = true;
     }
     if strikethrough {
-        format.strikethrough = egui::Stroke::new(1.0, format.color);
+        format.strikethrough = egui::Stroke::new(1.0_f32, format.color);
     }
     if link {
-        format.underline = egui::Stroke::new(1.0, format.color);
+        format.underline = egui::Stroke::new(1.0_f32, format.color);
     }
     if let Some(background) = background {
         format.background = background;

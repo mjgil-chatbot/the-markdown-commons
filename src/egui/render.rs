@@ -413,7 +413,7 @@ fn render_blockquote_blocks(
                     response.rect.left_bottom().y - 5.0,
                 ),
             ],
-            egui::Stroke::new(3.0, ui.visuals().weak_text_color()),
+            egui::Stroke::new(3.0_f32, ui.visuals().weak_text_color()),
         ),
     );
 }
